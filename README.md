@@ -2,6 +2,13 @@
 
 "Đảo" màu đen ở giữa mép trên màn hình, chạy song song với Windows. Yêu cầu Windows 10 (1809+) hoặc 11, không cần cài thêm gì.
 
+## Tải về
+
+1. Vào [bản mới nhất](https://github.com/tvtan98/dynamic-island-windows/releases/latest), tải `DynamicIsland.exe`. Không cần cài đặt.
+2. Để file vào một thư mục cố định, ví dụ `C:\DynamicIsland`, rồi mở.
+3. Nếu Windows báo "Windows protected your PC" (ứng dụng chưa có chữ ký số): **More info** → **Run anyway**.
+4. Chuột phải vào đảo để bật **Taskbar kiểu dock** (Windows 11) và **Khởi động cùng Windows**.
+
 ## Chạy
 
 Mở `DynamicIsland.exe`. Muốn tắt: chuột phải vào đảo (hoặc biểu tượng ở khay hệ thống) → **Thoát**.
