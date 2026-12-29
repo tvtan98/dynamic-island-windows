@@ -1,0 +1,10 @@
+# Build output
+*.exe
+*.pdb
+
+# Local files
+*.log
+*.key
+.env
+.vs/
+.vscode/

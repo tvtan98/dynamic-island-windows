@@ -1,0 +1,90 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      TextElement.Foreground="White" TextElement.FontFamily="Segoe UI Variable Text, Segoe UI" TextElement.FontSize="13"
+      TextOptions.TextRenderingMode="Grayscale" UseLayoutRounding="True">
+  <Grid.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Background" Value="#24FFFFFF"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid x:Name="b">
+              <Border CornerRadius="10" Background="{TemplateBinding Background}"/>
+              <Border x:Name="light" CornerRadius="10" Background="White" Opacity="0"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="light" Property="Opacity" Value="0.14"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="light" Property="Opacity" Value="0.14"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.7"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+  </Grid.Resources>
+
+  <Border x:Name="Frame" CornerRadius="22" BorderThickness="1" BorderBrush="#38FFFFFF" Background="#02000000">
+    <Grid Margin="16,12,16,14">
+      <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+      <DockPanel LastChildFill="False">
+        <Path x:Name="Logo" Width="18" Height="18" Stretch="Uniform" Stroke="#E08A6B" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"
+              Data="M12,2 L12,22 M2,12 L22,12 M5,5 L19,19 M19,5 L5,19"/>
+        <TextBlock Text="Trợ lý Claude" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="9,0,0,0"/>
+        <Button x:Name="BtnClose" DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE711;" FontSize="11" ToolTip="Đóng (Esc)"/>
+        <Button x:Name="BtnKey" DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE8D7;" ToolTip="Khóa API"/>
+        <Button x:Name="BtnNew" DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE70F;" ToolTip="Cuộc trò chuyện mới"/>
+      </DockPanel>
+
+      <ScrollViewer x:Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Focusable="False" Margin="0,8">
+        <StackPanel x:Name="Messages"/>
+      </ScrollViewer>
+
+      <StackPanel x:Name="Empty" Grid.Row="1" VerticalAlignment="Center" IsHitTestVisible="False">
+        <TextBlock Text="Bạn cần giúp gì?" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+        <TextBlock x:Name="EmptyHint" Foreground="#D2D2D8" TextAlignment="Center" TextWrapping="Wrap" Margin="24,8,24,0"/>
+      </StackPanel>
+
+      <StackPanel x:Name="Setup" Grid.Row="1" VerticalAlignment="Center" Visibility="Collapsed">
+        <TextBlock Text="Trả lời ngay trong khung này" FontSize="17" FontWeight="SemiBold"/>
+        <TextBlock TextWrapping="Wrap" Foreground="#D2D2D8" Margin="0,8,0,0"
+                   Text="Cần một khóa API của Claude Platform. Khóa được tính tiền theo lượng dùng, tách biệt với gói Claude Pro/Max."/>
+        <TextBlock Text="Khóa API" FontSize="12" Margin="0,16,0,5"/>
+        <Border CornerRadius="10" Background="#30000000" BorderBrush="#38FFFFFF" BorderThickness="1" Padding="8,7">
+          <PasswordBox x:Name="KeyBox" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White"/>
+        </Border>
+        <TextBlock x:Name="KeyError" Foreground="#FFB4AB" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+        <UniformGrid Rows="1" Margin="-3,8,-3,0">
+          <Button x:Name="BtnSaveKey" Content="Lưu khóa" Margin="3,0" Background="#C15F3C"/>
+          <Button x:Name="BtnGetKey" Content="Tạo khóa trên web" Margin="3,0"/>
+        </UniformGrid>
+        <Button x:Name="BtnDeleteKey" Content="Xóa khóa đã lưu" Margin="0,8,0,0"/>
+        <TextBlock TextWrapping="Wrap" Foreground="#D2D2D8" FontSize="12" Margin="0,18,0,8"
+                   Text="Không có khóa? Bạn vẫn gõ câu hỏi bên dưới được: câu hỏi sẽ mở trong claude.ai bằng tài khoản sẵn có."/>
+        <Button x:Name="BtnApp" Content="Mở ứng dụng Claude"/>
+      </StackPanel>
+
+      <Border Grid.Row="2" CornerRadius="16" Background="#30000000" BorderBrush="#38FFFFFF" BorderThickness="1">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock x:Name="Placeholder" Text="Nhắn cho Claude" Foreground="#D2D2D8" Margin="15,11,0,0" IsHitTestVisible="False"/>
+          <TextBox x:Name="Input" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White" SelectionBrush="#E08A6B"
+                   TextWrapping="Wrap" AcceptsReturn="False" MaxHeight="110" VerticalScrollBarVisibility="Hidden" Margin="12,10,4,10" VerticalAlignment="Center"/>
+          <Button x:Name="BtnSend" Grid.Column="1" Style="{StaticResource Icon}" Content="&#xE74A;" Background="#C15F3C" Margin="4" VerticalAlignment="Bottom" ToolTip="Gửi (Enter)"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Grid>
