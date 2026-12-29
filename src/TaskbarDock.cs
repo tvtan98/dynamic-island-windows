@@ -40,7 +40,6 @@ namespace DynamicIsland
         RimWindow rim;
         GroundWindow ground;
         ChatButton button;
-        WindowMirror mirror;
         readonly GlassBackdrop[] glass = new GlassBackdrop[3]; // below the docks
         IntPtr bar;
         Int32Rect barRect, placedOn;
@@ -52,9 +51,9 @@ namespace DynamicIsland
         List<Int32Rect> shown = new List<Int32Rect>();
         readonly DispatcherTimer pointerTimer;
         readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
-        double revealLeft, revealRight, appsLeft, appsRight, strip;
+        double revealLeft, revealRight, appsLeft, appsRight;
         int lastOnLeft, lastOnRight;
-        bool moving, filled, readAgain, joined;
+        bool moving, readAgain, joined;
         bool active, reading, visible, useGlass;
 
         /// <summary>The chat button was clicked: its centre and the taskbar's top edge, in pixels.</summary>
@@ -167,7 +166,6 @@ namespace DynamicIsland
                     wasFullscreen = fullscreen;
                     confirmTimer.Start(); // look again once the windows have moved
                 }
-                else Refill();
                 Show(onScreen);
                 if (onScreen) { StackLayers(); MatchColours(); StartMoving(); }
             }
@@ -179,14 +177,10 @@ namespace DynamicIsland
             Update(fullscreen);
         }
 
-        /// <summary>For windows that do end at the taskbar (see WorkArea): there one would see a bare strip of wallpaper around the docks. Quick.</summary>
-        public void Refill()
+        /// <summary>Quick. Puts windows that were just maximised where they belong: behind the dock or above it.</summary>
+        public void FitWindows()
         {
-            if (!active || mirror == null) return;
-            int above = barRect.Y - 8, right = barRect.X + barRect.Width;
-            var windows = new[] { barRect.X + 40, (barRect.X + right) / 2, right - 40 }.Select(x => Native.AppWindowAt(x, above)).ToList();
-            filled = !windows.Contains(IntPtr.Zero) && windows.All(w => Native.BottomOf(w) <= barRect.Y + 20) && mirror.Set(barRect, windows);
-            if (visible && strip != (filled ? 1 : 0)) StartMoving();
+            if (active && visible) WorkArea.Fit(barRect.Y, Settings.ExtendWindows);
         }
 
         /// <summary>To the final positions without animation.</summary>
@@ -194,7 +188,6 @@ namespace DynamicIsland
         {
             appsLeft = layout.Apps.Left;
             appsRight = layout.Apps.Right;
-            strip = filled ? 1 : 0;
         }
 
         /// <summary>Null while the taskbar has no buttons to show.</summary>
@@ -344,9 +337,6 @@ namespace DynamicIsland
             var before = Tuple.Create(revealLeft, revealRight, appsLeft, appsRight);
             appsLeft = HoverEffect.Follow(appsLeft, layout.Apps.Left, 16, dt, ref rest);
             appsRight = HoverEffect.Follow(appsRight, layout.Apps.Right, 16, dt, ref rest);
-            double oldStrip = strip;
-            strip = HoverEffect.Follow(strip, filled ? 1 : 0, 16, dt, ref rest);
-            if (strip != oldStrip) ShowStrip();
             rim.Advance(dt, ref rest);
             button.Advance(dt, ref rest);
             if (!Settings.DockSides)
@@ -407,7 +397,7 @@ namespace DynamicIsland
             placedOn = barRect;
             placedChat = chatRect;
 
-            if (rim == null) { rim = new RimWindow(); ground = new GroundWindow(); button = new ChatButton(); mirror = new WindowMirror(); button.Clicked += OnChat; }
+            if (rim == null) { rim = new RimWindow(); ground = new GroundWindow(); button = new ChatButton(); button.Clicked += OnChat; }
             rim.Set(barRect, shown, bodies, chatRect.IsEmpty);
             ground.Set(barRect, shown, !useGlass);
             if (useGlass)
@@ -441,12 +431,22 @@ namespace DynamicIsland
             return changed;
         }
 
+        /// <summary>False while there is no screen to read: locked, asleep, or an administrator prompt.</summary>
+        static bool Capture(System.Drawing.Bitmap into, int x, int y)
+        {
+            try
+            {
+                using (var g = System.Drawing.Graphics.FromImage(into)) g.CopyFromScreen(x, y, 0, 0, into.Size);
+                return true;
+            }
+            catch (System.ComponentModel.Win32Exception) { return false; }
+        }
+
         bool Match(Surface surface, int x)
         {
             using (var bmp = new System.Drawing.Bitmap(3, barRect.Height - 2 * Inset - 8))
             {
-                using (var g = System.Drawing.Graphics.FromImage(bmp))
-                    g.CopyFromScreen(barRect.X + x, barRect.Y + Inset + 4, 0, 0, bmp.Size);
+                if (!Capture(bmp, barRect.X + x, barRect.Y + Inset + 4)) return false;
                 int red = 0, green = 0, blue = 0, n = bmp.Width * bmp.Height;
                 for (int i = 0; i < bmp.Width; i++)
                     for (int j = 0; j < bmp.Height; j++)
@@ -495,7 +495,7 @@ namespace DynamicIsland
             if (ChatRequested != null) ChatRequested(chatRect.X + chatRect.Width / 2, barRect.Y);
         }
 
-        /// <summary>Front to back: button and rim, the taskbar itself, glass, shadow, the strip behind it all.</summary>
+        /// <summary>Front to back: button and rim, the taskbar itself, glass, shadow. Around the docks nothing is drawn: the desktop shows there.</summary>
         void StackLayers()
         {
             uint band;
@@ -504,7 +504,6 @@ namespace DynamicIsland
             if (!raised) order.Add(bar);
             order.AddRange(glass.Where(g => g != null).Select(g => g.Handle));
             order.Add(ground.Handle);
-            order.Add(mirror.Handle);
             if (Native.AreStacked(order)) return; // moving them needlessly can flicker
             Native.BringToTop(rim.Handle);
             Native.BringToTop(button.Handle);
@@ -516,15 +515,13 @@ namespace DynamicIsland
             if (on == visible) return;
             visible = on;
             if (rim == null) return;
-            ShowStrip();
+            ShowGlass();
             rim.Visibility = ground.Visibility = on ? Visibility.Visible : Visibility.Hidden;
             button.Visibility = on && !chatRect.IsEmpty ? Visibility.Visible : Visibility.Hidden;
         }
 
-        void ShowStrip()
+        void ShowGlass()
         {
-            mirror.Opacity = strip;
-            mirror.Visible = visible && strip > 0;
             for (int i = 0; i < glass.Length; i++) if (glass[i] != null) glass[i].Visible = visible && useGlass && i < shown.Count;
         }
 
@@ -628,6 +625,7 @@ namespace DynamicIsland
             List<Int32Rect> pieces = new List<Int32Rect>();
             Int32Rect bar;
             bool black;
+
             public GroundWindow() : base("Dynamic Island Dock Shadow", true) { }
 
             public void Set(Int32Rect b, List<Int32Rect> p, bool fill)

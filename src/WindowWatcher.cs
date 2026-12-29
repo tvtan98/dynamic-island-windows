@@ -21,7 +21,7 @@ namespace DynamicIsland
         [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
 
         const uint Foreground = 0x3, MoveSizeEnd = 0xB, MinimizeStart = 0x16, MinimizeEnd = 0x17,
-            Show = 0x8002, Hide = 0x8003, LocationChange = 0x800B;
+            Show = 0x8002, Hide = 0x8003, LocationChange = 0x800B, NameChange = 0x800C;
 
         readonly WinEventProc proc; // keeps the callback alive
         readonly DispatcherTimer merge = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
@@ -31,6 +31,8 @@ namespace DynamicIsland
 
         /// <summary>Raised soon after a change, and once more when Windows' own animations are over.</summary>
         public event Action Changed;
+        /// <summary>The window in front has a new title: another tab, for one.</summary>
+        public event Action TitleChanged;
 
         public WindowWatcher()
         {
@@ -52,12 +54,17 @@ namespace DynamicIsland
             frontZoomed = IsZoomed(now);
             if (locationHook != IntPtr.Zero) UnhookWinEvent(locationHook);
             uint pid, thread = GetWindowThreadProcessId(now, out pid);
-            locationHook = thread == 0 ? IntPtr.Zero : SetWinEventHook(LocationChange, LocationChange, IntPtr.Zero, proc, pid, thread, 0x2);
+            locationHook = thread == 0 ? IntPtr.Zero : SetWinEventHook(LocationChange, NameChange, IntPtr.Zero, proc, pid, thread, 0x2);
         }
 
         void OnEvent(IntPtr hook, uint e, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
         {
             if (idObject != 0 || idChild != 0 || hwnd == IntPtr.Zero) return; // the pointer, carets, controls
+            if (e == NameChange)
+            {
+                if (hwnd == front && TitleChanged != null) TitleChanged();
+                return;
+            }
             if (e == LocationChange)
             {
                 if (hwnd != front || IsZoomed(hwnd) == frontZoomed) return;

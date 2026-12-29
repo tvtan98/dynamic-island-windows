@@ -30,8 +30,8 @@ Mở `DynamicIsland.exe`. Muốn tắt: chuột phải vào đảo (hoặc biể
 - Tab thông báo: bấm để mở ứng dụng, nút ✕ để xóa. Xóa ở đây cũng xóa trong trung tâm thông báo của Windows.
 - Thông báo chỉ giữ trong bộ nhớ, không ghi ra đĩa hay gửi đi đâu. Không bật ra khi Windows đang ở chế độ Không làm phiền.
 - Khi có cửa sổ nằm dưới (trình duyệt phóng to, ...), đảo tự thu thành dải cao 20 px sát mép trên: giờ, thanh CPU, thanh RAM. Chạm chuột để hiện thanh đầy đủ, dừng chuột hoặc bấm để mở bảng lớn.
-- Taskbar kiểu dock (Windows 11; chuột phải → bật): taskbar thành một dock bo góc có viền sáng và bóng mờ như đảo, tự co giãn theo biểu tượng. Phần quanh dock trong suốt: cửa sổ phóng to kéo dài xuống tận đáy màn hình, dock nổi lên trên (tắt được: **Cửa sổ phóng to kéo dài ra sau taskbar**).
-  - Thời tiết và khay hệ thống ẩn đi, chạm chuột vào mép dưới cùng màn hình, bên trái hoặc bên phải, thì hiện lại. Muốn luôn hiện: chuột phải → **Luôn hiện thời tiết và khay hệ thống**.
+- Taskbar kiểu dock (Windows 11; chuột phải → bật): taskbar thành một dock bo góc có viền sáng và bóng mờ như đảo, tự co giãn theo biểu tượng. Mọi cửa sổ phóng to dừng ngay trên dock nên không bị che; quanh dock thấy hình nền desktop. Muốn cửa sổ kéo dài ra sau dock: bật **Cửa sổ phóng to kéo dài ra sau taskbar**; khi đó vẫn giữ riêng từng ứng dụng ở trên dock được bằng **Không để dock che ứng dụng này**.
+  - Thời tiết và khay hệ thống ẩn đi, đưa chuột tới góc dưới bên trái hoặc bên phải màn hình thì hiện lại. Muốn luôn hiện: chuột phải → **Luôn hiện thời tiết và khay hệ thống**.
   - Độ trong: chuột phải → **Độ trong của taskbar** (3 mức). Windows chỉ cho làm mờ cả taskbar nên càng trong thì biểu tượng càng nhạt.
   - Kính mờ cần bật Settings → Personalization → Colors → Transparency effects. Khi tắt, dock, đảo và khung chat có nền trong nhưng không mờ, và đậm hơn để dễ nhìn.
   - Thoát ứng dụng là taskbar trở về như cũ; nếu ứng dụng bị tắt ngang, chạy `DynamicIsland.exe --restore-taskbar`.

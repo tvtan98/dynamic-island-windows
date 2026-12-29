@@ -88,7 +88,31 @@ namespace DynamicIsland
             return IntPtr.Zero;
         }
 
-        public static int BottomOf(IntPtr h) { RECT r; return GetWindowRect(h, out r) ? r.Bottom : 0; }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+
+        /// <summary>See Settings.DockKey.</summary>
+        public static string DockKeyOf(IntPtr h)
+        {
+            var title = new StringBuilder(256);
+            GetWindowText(h, title, title.Capacity);
+            return Settings.DockKey(ProcessNameOf(h), title.ToString());
+        }
+
+        static readonly System.Collections.Generic.Dictionary<uint, string> names = new System.Collections.Generic.Dictionary<uint, string>();
+
+        /// <summary>Without ".exe"; empty when it cannot be told. Remembered, as it is asked for often.</summary>
+        public static string ProcessNameOf(IntPtr h)
+        {
+            uint pid;
+            string name;
+            GetWindowThreadProcessId(h, out pid);
+            if (names.TryGetValue(pid, out name)) return name;
+            try { using (var p = System.Diagnostics.Process.GetProcessById((int)pid)) name = p.ProcessName; }
+            catch (ArgumentException) { return ""; } // just ended
+            catch (InvalidOperationException) { return ""; }
+            if (names.Count > 60) names.Clear();
+            return names[pid] = name;
+        }
 
         public static void PutBelow(IntPtr h, IntPtr above)
         {

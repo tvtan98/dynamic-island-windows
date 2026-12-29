@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Microsoft.Win32;
@@ -15,8 +16,45 @@ namespace DynamicIsland
         public static bool TaskbarDock { get { return Get("TaskbarDock", false); } set { Set("TaskbarDock", value); } }
         /// <summary>Whether the widgets and tray docks stay visible; otherwise they appear under the pointer.</summary>
         public static bool DockSides { get { return Get("DockSides", false); } set { Set("DockSides", value); } }
-        /// <summary>Whether maximised windows continue behind the dock.</summary>
-        public static bool ExtendWindows { get { return Get("ExtendWindows", true); } set { Set("ExtendWindows", value); } }
+        /// <summary>Whether maximised windows continue behind the dock, except those of AboveDock.</summary>
+        public static bool ExtendWindows { get { return Get("ExtendWindows", false); } set { Set("ExtendWindows", value); } }
+        /// <summary>Apps, by process name, with something to read or click along their lower edge.</summary>
+        const string AboveDockDefault = "Zalo;Telegram;Messenger;WhatsApp;WhatsApp.Root;Discord;Slack;ms-teams;Viber;Claude;ChatGPT;"
+            + "WINWORD;EXCEL;POWERPNT;OUTLOOK;Code;Cursor;Antigravity;Antigravity IDE;WindowsTerminal";
+        /// <summary>The same for pages in a browser, by a word in the title of the tab. Kept in the list as "web:word".</summary>
+        static readonly string[] Sites = { "Zalo", "Messenger", "Telegram", "WhatsApp", "Discord", "Slack", "Microsoft Teams",
+            "ChatGPT", "Claude", "Gemini", "Google Sheets", "Google Trang tính" };
+        static readonly string[] Browsers = { "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "coccoc", "browser" };
+        static HashSet<string> aboveDock;
+
+        static HashSet<string> AboveDock
+        {
+            get
+            {
+                if (aboveDock != null) return aboveDock;
+                string saved = Registry.GetValue(Key, "AboveDock", null) as string;
+                return aboveDock = new HashSet<string>((saved ?? AboveDockDefault + ";web:" + string.Join(";web:", Sites))
+                    .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        /// <summary>What a window goes by in the list: its app, or in a browser the site when it is a known one.</summary>
+        public static string DockKey(string process, string title)
+        {
+            if (Array.IndexOf(Browsers, process.ToLowerInvariant()) >= 0)
+                foreach (string site in Sites)
+                    if (title.IndexOf(site, StringComparison.Ordinal) >= 0) return "web:" + site;
+            return process;
+        }
+
+        public static bool IsAboveDock(string key) { return AboveDock.Contains(key); }
+
+        public static void SetAboveDock(string key, bool above)
+        {
+            if (above) AboveDock.Add(key); else AboveDock.Remove(key);
+            Registry.SetValue(Key, "AboveDock", string.Join(";", AboveDock));
+        }
+
         /// <summary>Of the taskbar, 0 to 255. Windows can only fade it as a whole, icons included.</summary>
         public static int DockOpacity
         {

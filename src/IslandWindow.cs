@@ -265,6 +265,7 @@ namespace DynamicIsland
             slowTimer.Start();
             watcher = new WindowWatcher();
             watcher.Changed += () => Guard("windows changed", OnWindowsChanged);
+            watcher.TitleChanged += () => Guard("title changed", dock.FitWindows);
             try { bluetooth.Start(Dispatcher); } catch (Exception ex) { Log.Write("bluetooth", ex); }
             try { await Notes.StartAsync(); } catch (Exception ex) { Log.Write("notifications start", ex); }
             RebuildNotes();
@@ -584,7 +585,7 @@ namespace DynamicIsland
         void OnWindowsChanged()
         {
             CheckWindows();
-            dock.Refill();
+            dock.FitWindows();
             dock.UpdateSoon(hidden);
         }
 
@@ -604,7 +605,7 @@ namespace DynamicIsland
         {
             slowTicks++;
             // WindowWatcher reports changes at once; this only catches what it may have missed.
-            if (slowTicks % 2 == 0) CheckWindows();
+            if (slowTicks % 2 == 0) { CheckWindows(); dock.FitWindows(); }
             if (slowTicks % 6 == 0) dock.Update(hidden);
             if (slowTicks % 4 == 0)
             {

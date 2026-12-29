@@ -62,6 +62,20 @@ namespace DynamicIsland
             AddToggle(menu, "Tự thu nhỏ khi có cửa sổ bên dưới", () => Settings.AutoTuck, v => { Settings.AutoTuck = v; window.CheckTuck(); });
             AddToggle(menu, "Taskbar kiểu dock (bo góc, kính mờ)", () => Settings.TaskbarDock, v => { Settings.TaskbarDock = v; window.ApplyDock(); });
             AddToggle(menu, "Cửa sổ phóng to kéo dài ra sau taskbar", () => Settings.ExtendWindows, v => { Settings.ExtendWindows = v; window.RefreshDock(); });
+            // For the app one is looking at while opening the menu.
+            var above = new Forms.ToolStripMenuItem();
+            string front = "";
+            above.Click += (s, e) => { Settings.SetAboveDock(front, !Settings.IsAboveDock(front)); window.RefreshDock(); };
+            menu.Items.Add(above);
+            menu.Opening += (s, e) =>
+            {
+                var screen = Forms.Screen.PrimaryScreen.Bounds;
+                IntPtr h = Native.AppWindowAt(screen.Width / 2, screen.Height / 2);
+                front = h == IntPtr.Zero ? "" : Native.DockKeyOf(h);
+                above.Visible = front != "" && Settings.TaskbarDock && Settings.ExtendWindows;
+                above.Text = "Không để dock che ứng dụng này (" + front.Replace("web:", "") + ")";
+                above.Checked = Settings.IsAboveDock(front);
+            };
             AddToggle(menu, "Luôn hiện thời tiết và khay hệ thống", () => Settings.DockSides, v => { Settings.DockSides = v; window.RefreshDock(); });
             AddToggle(menu, "Nền trong suốt cho đảo và khung chat", () => Settings.Glass, v => { Settings.Glass = v; window.ApplyGlass(); });
             var clear = new Forms.ToolStripMenuItem("Độ trong của taskbar");
